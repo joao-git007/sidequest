@@ -1,0 +1,174 @@
+     class Habitat{ 
+        #id 
+        #nome
+        #idHabitat;
+        
+    constructor(id, nome, idHabitat) {
+    this.id = id;
+    this.nome = nome;
+    this.idHabitat = idHabitat;
+  }
+
+  get id() {
+    return this.#id;
+  }
+
+  set id(value) {
+    if (typeof value !== 'number' || value <= 0) {
+      throw new Error("ID da criatura deve ser um número positivo.");
+    }
+    this.#id = value;
+  }
+
+  get nome() {
+    return this.#nome;
+  }
+
+  set nome(value) {
+    if (typeof value !== 'string' || value.trim() === '') {
+      throw new Error("Nome da criatura é obrigatório e deve ser texto.");
+    }
+    this.#nome = value;
+  }
+
+  get idHabitat() {
+    return this.#idHabitat;
+  }
+
+  set idHabitat(value) {
+    if (typeof value !== 'number' || value <= 0) {
+      throw new Error("ID do Habitat associado deve ser um número positivo.");
+    }
+    this.#idHabitat = value;
+  }
+
+  exibir() {
+    return `[ID: ${this.#id}] Nome: ${this.#nome} | Habitat ID: ${this.#idHabitat}`;
+  }
+}
+
+class CyberPet extends Criatura {
+  #nivelBateria;
+
+  constructor(id, nome, idHabitat, nivelBateria) {
+    super(id, nome, idHabitat);
+    this.nivelBateria = nivelBateria;
+  }
+
+  get nivelBateria() {
+    return this.#nivelBateria;
+  }
+
+  set nivelBateria(value) {
+    if (typeof value !== 'number' || value < 0 || value > 100) {
+      throw new Error("Nível de bateria deve ser um número estritamente entre 0 e 100.");
+    }
+    this.#nivelBateria = value;
+  }
+
+  exibir() {
+    return `${super.exibir()} | Bateria: ${this.#nivelBateria}% (CyberPet)`;
+  }
+}
+
+class OrganicPet extends Criatura {
+  #tipoDieta;
+  static DIETAS_PERMITIDAS = ['CARNIVORO', 'HERBIVORO', 'OMNIVORO'];
+
+  constructor(id, nome, idHabitat, tipoDieta) {
+    super(id, nome, idHabitat);
+    this.tipoDieta = tipoDieta;
+  }
+
+  get tipoDieta() {
+    return this.#tipoDieta;
+  }
+
+  set tipoDieta(value) {
+    const dietaTratada = typeof value === 'string' ? value.toUpperCase() : '';
+    if (!OrganicPet.DIETAS_PERMITIDAS.includes(dietaTratada)) {
+      throw new Error(`Dieta inválida. Opções permitidas: ${OrganicPet.DIETAS_PERMITIDAS.join(', ')}`);
+    }
+    this.#tipoDieta = dietaTratada;
+  }
+
+  exibir() {
+    return `${super.exibir()} | Dieta: ${this.#tipoDieta} (OrganicPet)`;
+  }
+}
+
+
+
+console.log("=== INICIALIZANDO HABITAT E CRIATURAS ===");
+
+
+const domoBiológico = new Habitat(101, "Setor Florestal BioDomo");
+
+
+const abrigo = [
+  new CyberPet(1, "Byte-Rover", domoBiológico.id, 95),
+  new OrganicPet(2, "Sombra", domoBiológico.id, "CARNIVORO"),
+  new CyberPet(3, "Mecha-Cat", domoBiológico.id, 42),
+  new OrganicPet(4, "Bobi", domoBiológico.id, "OMNIVORO")
+];
+
+
+console.log("\n--- Listagem Polimórfica das Criaturas ---");
+abrigo.forEach((criatura) => {
+  console.log(criatura.exibir());
+});
+
+
+console.log("\n=== TESTANDO VALIDAÇÕES E PROTEÇÃO DE DADOS ===");
+
+
+try {
+  console.log("Tentando criar CyberPet com 150% de bateria...");
+  const roboInvalido = new CyberPet(5, "Overcharge", domoBiológico.id, 150);
+} catch (error) {
+  console.error(`[CAPTURA DE ERRO]: ${error.message}`);
+}
+
+
+try {
+  console.log("Tentando criar OrganicPet com dieta 'INSETOVORO'...");
+  const petInvalido = new OrganicPet(6, "Mutante", domoBiológico.id, "INSETOVORO");
+} catch (error) {
+  console.error(`[CAPTURA DE ERRO]: ${error.message}`);
+}
+
+
+try {
+  console.log("Tentando alterar o nome de uma criatura para vazio...");
+  abrigo[0].nome = "";
+} catch (error) {
+  console.error(`[CAPTURA DE ERRO]: ${error.message}`);
+     
+    }
+try {
+    console.log("Iniciando Exo-Shelter Diagnostics...\n");
+
+  
+    const habitatMarte = new Habitat(101, "Domo Vermelho - Marte");
+    console.log(`✔ Habitat "${habitatMarte.nome}" estabelecido com sucesso!`);
+
+    // 2. Criando o Array Heterogêneo de Animais
+    const abrigoCriaturas = [
+        new CyberPet(1, "Robo-Dog 3000", habitatMarte.id, 85),
+        new OrganicPet(2, "Xenomorph Baby", habitatMarte.id, "carnivoro"),
+        new CyberPet(3, "Mecha-Urso", habitatMarte.id, 42),
+        new OrganicPet(4, "Groot", habitatMarte.id, "herbivoro")
+    ];
+
+    console.log("\n--- EXIBINDO MAPA DE CRIATURAS (POLIMORFISMO EM AÇÃO) ---");
+    
+    abrigoCriaturas.forEach(criatura => criatura.exibir());
+
+    console.log("\n--- TESTANDO VALIDAÇÕES E ESCUDO DE ENCAPSULAMENTO ---");
+   
+   
+    console.log("Tentando descarregar Mecha-Urso abaixo do limite...");
+    abrigoCriaturas[21].nivelBateria = -10; 
+} catch (error) {
+    console.log(`\nSISTEMA BARRADO COM SUCESSO: ${error.message}`);
+  
